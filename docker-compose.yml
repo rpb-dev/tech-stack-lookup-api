@@ -1,0 +1,20 @@
+services:
+  httpx-service:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - API_KEY=${API_KEY:-changeme}       # override via .env or env var
+      - RATE_LIMIT=${RATE_LIMIT:-60/minute}
+      - HOME=/tmp                          # allows subfinder to write config to tmpfs
+    restart: unless-stopped
+    read_only: true                        # immutable filesystem
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
